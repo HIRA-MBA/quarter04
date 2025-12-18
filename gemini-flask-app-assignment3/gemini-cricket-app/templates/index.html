@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Cricket Scores</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-image: url('https://images.pexels.com/photos/220327/pexels-photo-220327.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="bg-black bg-opacity-50 min-h-screen">
+        <div class="container mx-auto max-w-4xl p-4">
+            <div class="flex justify-between items-center mb-8 pt-4">
+                <h1 class="text-4xl font-bold text-white">Live Cricket Scores</h1>
+                <button id="refresh-btn" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg shadow-md">
+                    Refresh
+                </button>
+            </div>
+            <div id="scores-container" class="grid gap-6">
+                {% for entry in entries %}
+                    <div class="bg-white bg-opacity-90 rounded-lg shadow-xl p-6 border-l-8 border-green-700">
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <h2 class="text-2xl font-bold text-gray-800">{{ entry.team1 }} vs {{ entry.team2 }}</h2>
+                                <p class="text-sm text-gray-600">{{ entry.details.summary }}</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-4 text-center">
+                            <div class="bg-gray-200 p-3 rounded-lg">
+                                <p class="font-bold text-lg text-gray-800">{{ entry.details.team1_score or 'N/A' }}</p>
+                                <p class="text-sm text-gray-600">{{ entry.team1 }}</p>
+                            </div>
+                            <div class="bg-gray-200 p-3 rounded-lg">
+                                <p class="font-bold text-lg text-gray-800">{{ entry.details.team2_score or 'N/A' }}</p>
+                                <p class="text-sm text-gray-600">{{ entry.team2 }}</p>
+                            </div>
+                            <div class="bg-green-200 p-3 rounded-lg">
+                                <p class="font-bold text-lg text-green-800">{{ entry.details.match_status or 'In Progress' }}</p>
+                                <p class="text-sm text-green-600">Status</p>
+                            </div>
+                        </div>
+                        <a href="{{ entry.link }}" target="_blank" class="text-green-600 hover:text-green-800 hover:underline font-semibold">More Info</a>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('refresh-btn').addEventListener('click', function() {
+            fetch('/refresh')
+                .then(response => response.json())
+                .then(data => {
+                    let scoresContainer = document.getElementById('scores-container');
+                    scoresContainer.innerHTML = '';
+                    data.forEach(entry => {
+                        let scoreCard = `
+                            <div class="bg-white bg-opacity-90 rounded-lg shadow-xl p-6 border-l-8 border-green-700">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <h2 class="text-2xl font-bold text-gray-800">${entry.team1} vs ${entry.team2}</h2>
+                                        <p class="text-sm text-gray-600">${entry.details.summary}</p>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-4 text-center">
+                                    <div class="bg-gray-200 p-3 rounded-lg">
+                                        <p class="font-bold text-lg text-gray-800">${entry.details.team1_score || 'N/A'}</p>
+                                        <p class="text-sm text-gray-600">${entry.team1}</p>
+                                    </div>
+                                    <div class="bg-gray-200 p-3 rounded-lg">
+                                        <p class="font-bold text-lg text-gray-800">${entry.details.team2_score || 'N/A'}</p>
+                                        <p class="text-sm text-gray-600">${entry.team2}</p>
+                                    </div>
+                                    <div class="bg-green-200 p-3 rounded-lg">
+                                        <p class="font-bold text-lg text-green-800">${entry.details.match_status || 'In Progress'}</p>
+                                        <p class="text-sm text-green-600">Status</p>
+                                    </div>
+                                </div>
+                                <a href="${entry.link}" target="_blank" class="text-green-600 hover:text-green-800 hover:underline font-semibold">More Info</a>
+                            </div>
+                        `;
+                        scoresContainer.innerHTML += scoreCard;
+                    });
+                });
+        });
+    </script>
+</body>
+</html>
